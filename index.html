@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wave Decoder — Animated</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Poppins:wght@400;600&display=swap');
+
+    :root {
+      --bg1: #0f2027;
+      --bg2: #203a43;
+      --bg3: #2c5364;
+      --accent1: #a8e6ff;
+      --accent2: #d6f0ff;
+      --card: rgba(255, 255, 255, 0.08);
+      --glass: blur(10px);
+      --text: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 20% 0%, var(--bg1), var(--bg2) 40%, var(--bg3));
+      color: var(--text);
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .orb { position: absolute; border-radius: 50%; filter: blur(50px); opacity: 0.18; }
+    .orb.o1 { width: 320px; height: 320px; background: #a8e6ff; top: 6%; left: -80px; animation: float 9s ease-in-out infinite; }
+    .orb.o2 { width: 260px; height: 260px; background: #9dd9ff; bottom: 8%; right: -60px; animation: float 11s ease-in-out infinite reverse; }
+    .orb.o3 { width: 200px; height: 200px; background: #d6f0ff; top: 60%; left: 10%; animation: float 13s ease-in-out infinite; }
+    @keyframes float { 0%,100%{ transform: translateY(0)} 50%{ transform: translateY(-18px)} }
+
+    .wrap {
+      width: min(92vw, 620px);
+      background: var(--card);
+      backdrop-filter: var(--glass);
+      box-shadow: 0 10px 60px rgba(0,0,0,0.35), 0 0 30px rgba(255,255,255,0.06) inset;
+      border-radius: 24px;
+      padding: clamp(18px, 4vw, 32px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title {
+      font-family: 'Poppins';
+      letter-spacing: 2.5px;
+      font-size: clamp(20px, 4vw, 28px);
+      margin: 0 0 14px;
+      text-align: center;
+      color: #e0f7ff;
+      text-shadow: 0 0 10px var(--accent1), 0 0 28px rgba(168,230,255,0.35);
+    }
+
+    .hint { opacity: 0.8; text-align: center; font-size: 0.95rem; margin-bottom: 18px; }
+
+    .inputRow {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      outline: none;
+      border-radius: 999px;
+      font-size: 1rem;
+      color: #fff;
+      text-align: center;
+      background: rgba(255,255,255,0.15);
+      box-shadow: 0 0 0 0 rgba(168,230,255,0.0);
+      transition: box-shadow .25s ease, background .25s ease, transform .12s ease;
+    }
+
+    input::placeholder { color: rgba(255,255,255,0.8); letter-spacing: .6px; }
+
+    input:focus { background: rgba(255,255,255,0.25); box-shadow: 0 0 18px var(--accent1); }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      color: #2c5364;
+      box-shadow: 0 8px 18px rgba(168,230,255,0.45);
+      transition: transform .12s ease, filter .2s ease;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+
+    .result {
+      margin-top: 18px;
+      min-height: 64px;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      color: #2c5364;
+      box-shadow: 0 0 24px rgba(168,230,255,0.65);
+      font-weight: 600;
+      font-size: clamp(18px, 3.3vw, 22px);
+      text-align: center;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .4s ease, transform .4s ease, visibility .4s step-end;
+    }
+
+    .result.show { visibility: visible; opacity: 1; transform: translateY(0); transition: opacity .45s ease, transform .45s ease, visibility 0s; }
+
+    .type { position: relative; display: inline-block; }
+    .caret { display: inline-block; width: 10px; height: 1.2em; translate: 2px 3px; background: #2c5364; animation: blink .85s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .glow { text-shadow: 0 0 8px rgba(44,83,100,0.5), 0 0 18px rgba(44,83,100,0.35); animation: pulse 1.9s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{ filter: saturate(100%);} 50%{ filter: saturate(125%);} }
+
+    .shake { animation: shake .4s ease both; }
+    @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px);} 30%, 50%, 70% { transform: translateX(-4px);} 40%, 60% { transform: translateX(4px);} }
+
+    .footer { margin-top: 10px; font-size: .8rem; opacity: .75; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+
+  <main class="wrap" role="main" aria-labelledby="title">
+    <h1 id="title" class="title">YOU CAN DO IT!</h1>
+    <p class="hint"></p>
+
+    <div class="inputRow">
+      <input id="nameInput" type="text" placeholder=" WHO HAS GREAT JEANS?" aria-label="Who has great jeans?" autocomplete="off" />
+      <button id="go" class="btn" aria-label="Decode">Decode</button>
+    </div>
+
+    <div id="result" class="result" aria-live="polite" aria-atomic="true"></div>
+    <p class="footer">It's case-insensitive lmao.</p>
+  </main>
+
+  <script>
+    const input = document.getElementById('nameInput');
+    const btn = document.getElementById('go');
+    const box = document.getElementById('result');
+
+    const SECRET = 'sydney sweeney';
+    const PAYLOAD = '~~~^^ ^ ~~~^^ ~^~ ^~ ~~~~^ ~^~~';
+
+    function reveal(text) {
+      box.classList.add('show');
+      box.innerHTML = '<span class="type glow" id="tw"></span><span class="caret" aria-hidden="true"></span>';
+      const tw = document.getElementById('tw');
+
+      let i = 0;
+      const chars = [...text];
+      const speed = 55;
+
+      const t = setInterval(() => {
+        tw.textContent += chars[i++];
+        if (i >= chars.length) {
+          clearInterval(t);
+          setTimeout(() => {
+            const c = document.querySelector('.caret');
+            if (c) c.remove();
+          }, 450);
+        }
+      }, speed);
+
+      burst();
+    }
+
+    function burst() {
+      const N = 16;
+      const frag = document.createDocumentFragment();
+      const rect = box.getBoundingClientRect();
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      for (let i = 0; i < N; i++) {
+        const p = document.createElement('span');
+        const angle = (i / N) * Math.PI * 2;
+        const dist = 36 + Math.random() * 22;
+        p.style.position = 'absolute';
+        p.style.left = centerX + 'px';
+        p.style.top = centerY + 'px';
+        p.style.width = '6px';
+        p.style.height = '6px';
+        p.style.borderRadius = '50%';
+        p.style.background = i % 2 ? '#2c5364' : '#2c5364';
+        p.style.boxShadow = '0 0 10px rgba(44,83,100,0.6)';
+        p.style.transform = 'translate(-50%, -50%)';
+        p.style.pointerEvents = 'none';
+        p.style.transition = 'transform .7s cubic-bezier(.16,.88,.34,1.05), opacity .75s ease';
+        p.style.opacity = '1';
+        frag.appendChild(p);
+        requestAnimationFrame(() => {
+          p.style.transform = `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px))`;
+          p.style.opacity = '0';
+        });
+        setTimeout(() => p.remove(), 800);
+      }
+      box.style.position = 'relative';
+      box.appendChild(frag);
+    }
+
+    function showTryAgain() {
+      box.textContent = 'Try again 😏';
+      box.classList.add('show');
+      box.classList.remove('glow');
+      box.classList.add('shake');
+      setTimeout(() => box.classList.remove('shake'), 420);
+    }
+
+    function handle() {
+      const val = input.value.trim().toLowerCase();
+      box.innerHTML = '';
+      if (!val) { showTryAgain(); return; }
+      if (val === SECRET) {
+        reveal(PAYLOAD);
+      } else {
+        showTryAgain();
+      }
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handle();
+    });
+    btn.addEventListener('click', handle);
+
+    window.addEventListener('resize', () => {
+      if (box.textContent.trim()) box.classList.add('show');
+    });
+  </script>
+</body>
+</html>
