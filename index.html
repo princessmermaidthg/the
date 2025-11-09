@@ -77,12 +77,10 @@
       color: #fff;
       text-align: center;
       background: rgba(255,255,255,0.15);
-      box-shadow: 0 0 0 0 rgba(168,230,255,0.0);
       transition: box-shadow .25s ease, background .25s ease, transform .12s ease;
     }
 
     input::placeholder { color: rgba(255,255,255,0.8); letter-spacing: .6px; }
-
     input:focus { background: rgba(255,255,255,0.25); box-shadow: 0 0 18px var(--accent1); }
 
     .btn {
@@ -99,6 +97,29 @@
     }
     .btn:hover { filter: brightness(1.05); }
     .btn:active { transform: translateY(1px) scale(0.99); }
+
+    /* Hint button styling */
+    #hintBtn {
+      display: block;
+      margin: 0 auto;
+      margin-top: 10px;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    #hintBtn:enabled {
+      cursor: pointer;
+      opacity: 1;
+    }
+
+    #hintText {
+      display: none;
+      text-align: center;
+      margin-top: 10px;
+      color: #a8e6ff;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px #a8e6ff;
+    }
 
     .result {
       margin-top: 18px;
@@ -148,6 +169,10 @@
       <button id="go" class="btn" aria-label="Decode">Decode</button>
     </div>
 
+    <!-- Hidden Hint Button -->
+    <button id="hintBtn" class="btn" disabled>Hint</button>
+    <div id="hintText">AMERICAN EAGLE</div>
+
     <div id="result" class="result" aria-live="polite" aria-atomic="true"></div>
     <p class="footer">It's case-insensitive lmao.</p>
   </main>
@@ -156,6 +181,8 @@
     const input = document.getElementById('nameInput');
     const btn = document.getElementById('go');
     const box = document.getElementById('result');
+    const hintBtn = document.getElementById('hintBtn');
+    const hintText = document.getElementById('hintText');
 
     const SECRET = 'sydney sweeney';
     const PAYLOAD = '~~~^^ ^ ~~~^^ ~^~ ^~ ~~~~^ ~^~~';
@@ -200,7 +227,7 @@
         p.style.width = '6px';
         p.style.height = '6px';
         p.style.borderRadius = '50%';
-        p.style.background = i % 2 ? '#2c5364' : '#2c5364';
+        p.style.background = '#2c5364';
         p.style.boxShadow = '0 0 10px rgba(44,83,100,0.6)';
         p.style.transform = 'translate(-50%, -50%)';
         p.style.pointerEvents = 'none';
@@ -235,6 +262,11 @@
         showTryAgain();
       }
     }
+
+    // Hint button logic — works only if manually enabled
+    hintBtn.addEventListener('click', () => {
+      hintText.style.display = 'block';
+    });
 
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') handle();
